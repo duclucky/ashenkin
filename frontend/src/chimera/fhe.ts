@@ -1,5 +1,5 @@
 import { bytesToHex, getAddress, type Address, type Hex } from 'viem'
-import { ACTIVE_WORLD, COLOSSEUM, CZAMA, DEPTHS, EXPEDITIONS, LAB, ORACLE, RAFFLE, RAID, RELICS, TRAINING, getWallet, injected, publicClient } from './chain'
+import { ARCHIVE_MODE, ACTIVE_WORLD, COLOSSEUM, CZAMA, DEPTHS, EXPEDITIONS, LAB, ORACLE, RAFFLE, RAID, RELICS, TRAINING, getWallet, injected, publicClient } from './chain'
 import { keeperRequest } from './keeper-api'
 import { DecryptionFlights, privateDecryptionKey, publicDecryptionKey, retryDecryption, transientDecryptionError } from './decryption-requests'
 
@@ -137,7 +137,7 @@ export async function labKey(account: Address): Promise<LabKey> {
   const eip712 = inst.createEIP712(kp.publicKey, contracts, start, days)
   let signature: string
   if (managed) {
-    const result = await keeperRequest<{ signature: string }>('lab-key', { address: account, publicKey: kp.publicKey, start, days })
+    const result = await keeperRequest<{ signature: string }>('lab-key', { address: account, publicKey: kp.publicKey, start, days, archive: ARCHIVE_MODE })
     signature = result.signature
   } else {
     const eth = injected()

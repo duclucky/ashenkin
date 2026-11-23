@@ -1,6 +1,6 @@
 import type { Address, Hex } from 'viem'
 import { api } from '../lib/api'
-import { ACTIVE_WORLD, readSentReceipt, type Sent } from './chain'
+import { SETTLEMENT_WORLD, readSentReceipt, type Sent } from './chain'
 
 type Kind = 'battle' | 'egg' | 'training'
 type Step = (text: string, hash?: string) => void
@@ -13,7 +13,7 @@ export async function sponsoredSettlement(kind: Kind, id: number, handles: Hex[]
     const request = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ world: ACTIVE_WORLD, kind, id, handles }),
+      body: JSON.stringify({ world: SETTLEMENT_WORLD, kind, id, handles }),
     }
     const url = api('settlement')
     const post = () => fetch(url, {...request, signal: AbortSignal.timeout(70_000)})

@@ -3,7 +3,7 @@ const { setTimeout: delay } = require('node:timers/promises')
 const { parseAbi } = require('viem')
 const { SponsorBusyError } = require('../lib/sponsor-lane')
 const worlds = {
-  ashenkin: require('../lib/ashenkin.json').addresses,
+  ...require('../lib/settlement-worlds').releaseWorlds(require('../lib/ashenkin.json')),
   v1: require('../lib/chimera.json').addresses,
   v2: require('../lib/chimera.v2.json').addresses,
 }

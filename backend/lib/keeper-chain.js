@@ -3,7 +3,7 @@ const { sepolia } = require('viem/chains')
 const { problem } = require('./keeper-store')
 const { sponsorClients } = require('./settlement-sponsor')
 const { RPC } = require('./zama')
-const { addresses: A } = require('./ashenkin.json')
+const { addresses: A, legacy = {} } = require('./ashenkin.json')
 const { waitForApproval } = require('./approval-sync')
 
 // Sepolia contracts in the release. Browser input cannot add a target or a method to this list.
@@ -28,6 +28,8 @@ const actions = {
 }
 const schemas = new Map([
   ...Object.entries(actions).map(([contract, methods]) => [A[contract].toLowerCase(), methods]),
+  ...(legacy.ChimeraColosseum ? [[legacy.ChimeraColosseum.toLowerCase(), 'challengeWild(uint256,uint256,bytes32,bytes) withdrawDefender(uint256) settle(uint256,bytes,bytes)']] : []),
+  ...(legacy.ChimeraSeason ? [[legacy.ChimeraSeason.toLowerCase(), actions.ChimeraSeason]] : []),
   [ZAMA.toLowerCase(), 'mint(address,uint256) approve(address,uint256)'],
   [CZAMA.toLowerCase(), 'setOperator(address,uint48) wrap(address,uint256)'],
 ].map(([address, methods]) => [address, parseAbi(methods.split(' ').map(method => `function ${method}`))]))
@@ -72,12 +74,13 @@ function gameCall(player, destination, data) {
   return { address, data: data.toLowerCase(), name, abi, args }
 }
 
-function labKeyData({ publicKey, start, days } = {}) {
+function labKeyData({ publicKey, start, days, archive = false } = {}) {
   if (typeof publicKey !== 'string' || publicKey.length > 2048 || !digest.test(publicKey) ||
       publicKey.replace(/^0x/i, '').length % 2 !== 0 ||
       !Number.isSafeInteger(start) || Math.abs(nowSeconds() - start) > 300 || days !== 7) {
     throw problem(400, 'Invalid Lab key request.')
   }
+  if (typeof archive !== 'boolean' || (archive && !legacy.ChimeraColosseum)) throw problem(400, 'Invalid Lab key scope.')
   const { verifyingContractAddressDecryption } = require('@zama-fhe/relayer-sdk/node').SepoliaConfig
   const types = {
     EIP712Domain: [['name', 'string'], ['version', 'string'], ['chainId', 'uint256'], ['verifyingContract', 'address']],
@@ -89,7 +92,7 @@ function labKeyData({ publicKey, start, days } = {}) {
     domain: { name: 'Decryption', version: '1', chainId: sepolia.id, verifyingContract: verifyingContractAddressDecryption },
     message: {
       publicKey: `0x${publicKey.replace(/^0x/i, '')}`,
-      contractAddresses: [A.ChimeraLab, A.ChimeraRaid, A.ChimeraExpeditions, A.ChimeraTraining, CZAMA, A.ChimeraColosseum, A.ChimeraRelics, A.ChimeraOracle, A.ChimeraRaffle, A.ChimeraDepths].map(address => address.toLowerCase()),
+      contractAddresses: [A.ChimeraLab, A.ChimeraRaid, A.ChimeraExpeditions, A.ChimeraTraining, CZAMA, archive ? legacy.ChimeraColosseum : A.ChimeraColosseum, A.ChimeraRelics, A.ChimeraOracle, A.ChimeraRaffle, A.ChimeraDepths].map(address => address.toLowerCase()),
       startTimestamp: String(start),
       durationDays: String(days),
       extraData: '0x00',

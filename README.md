@@ -6,7 +6,7 @@ This project is not audited, endorsed or operated by Zama. Use at your own risk.
 
 [![Repository checks](https://github.com/duclucky/ashenkin/actions/workflows/checks.yml/badge.svg)](https://github.com/duclucky/ashenkin/actions/workflows/checks.yml)
 
-[Play Ashenkin](https://ashenkin.xyz/) · [Judge mode](https://ashenkin.xyz/#/judge) · [Verify Wild Hunt #1](https://ashenkin.xyz/#/arena/log/1)
+[Play Ashenkin](https://ashenkin.xyz/) · [Judge mode](https://ashenkin.xyz/#/judge) · [Verify Wild Hunt #1](https://ashenkin.xyz/?world=archive#/arena/log/1)
 
 [Five-minute judge walkthrough](docs/judge-walkthrough.md) · [Confidentiality and trust model](docs/confidentiality.md) · [Configuration](docs/configuration.md) · [Tests and Sepolia evidence](docs/verification.md)
 
@@ -32,7 +32,7 @@ an opponent per keeper; shared rare sightings are listed separately. A dedicated
 interactive sponsor settles public results without waiting for each previous
 receipt, while preserving Zama proofs and confirmed-result checks.
 
-For an immediate read-only check, open [Wild Hunt #1](https://ashenkin.xyz/#/arena/log/1),
+For an immediate read-only check, open [Wild Hunt #1](https://ashenkin.xyz/?world=archive#/arena/log/1),
 choose **Verify the rounds → Verify all three rounds**, and compare the three
 public KMS results with the settled Sepolia record. No sign-in, signature or new
 transaction is needed. Keliakor won rounds 1 and 2 and lost round 3.
@@ -103,10 +103,11 @@ See the scoring and settlement in [Colosseum](contracts/contracts/ChimeraColosse
 
 ## Sepolia deployment
 
-**All 16 application contracts are source-verified on Etherscan, Sourcify and
-Blockscout as of November 19, 2026.** Etherscan returned `Pass - Verified` for each.
-Published source, ABI and constructor arguments were checked against the deployed
-release. [Verification record and all explorer links](docs/verification-20261119/source-verification.json).
+**The current Colosseum and Season are source-verified on Etherscan as of
+November 24, 2026.** The other 14 application contracts retain their November 19
+Etherscan, Sourcify and Blockscout verification.
+[Current replacement receipts and source checks](docs/verification-20261124/source-verification.json) ·
+[Unchanged contracts and historical deployment](docs/verification-20261119/source-verification.json).
 Source verification establishes code correspondence; it is not a security audit.
 
 | Contract | Role | Verified source (Sepolia) |
@@ -118,15 +119,23 @@ Source verification establishes code correspondence; it is not a security audit.
 | ChimeraMarket | NFT escrow and confidential payment | [0xEd1A5BB249073A404F3b6033c242B10D6529975d](https://sepolia.etherscan.io/address/0xEd1A5BB249073A404F3b6033c242B10D6529975d#code) |
 | ChimeraRaid | Shared boss raid | [0xC76cd75830Ab24aE2BD2eC74bA83c8D8A9dd0610](https://sepolia.etherscan.io/address/0xC76cd75830Ab24aE2BD2eC74bA83c8D8A9dd0610#code) |
 | ChimeraTraining | XP and encrypted training bonus | [0x90E352a87be05cAd5C69bA353bF2C5fC23969f47](https://sepolia.etherscan.io/address/0x90E352a87be05cAd5C69bA353bF2C5fC23969f47#code) |
-| ChimeraColosseum | Current three-round combat | [0xa6fa68c5E4d9dAeF079c197c1f3d45ef7D21B59a](https://sepolia.etherscan.io/address/0xa6fa68c5E4d9dAeF079c197c1f3d45ef7D21B59a#code) |
+| ChimeraColosseum | Current three-round combat | [0x8a82a9f78b03b5c61498c7f2b2cd4fc0595e7f38](https://sepolia.etherscan.io/address/0x8a82a9f78b03b5c61498c7f2b2cd4fc0595e7f38#code) |
 | ChimeraRelics | Relic draws and equipment | [0x2C68d0ECA760b4c6B470CC283EE2b25DB28d03D9](https://sepolia.etherscan.io/address/0x2C68d0ECA760b4c6B470CC283EE2b25DB28d03D9#code) |
 | ChimeraExpeditions | Expeditions and loot | [0x9173f61880c927dd1D691ad713e4Eb68f71ab6dd](https://sepolia.etherscan.io/address/0x9173f61880c927dd1D691ad713e4Eb68f71ab6dd#code) |
 | ChimeraQuests | Quest progress and rewards | [0x65af84C702d4CE512d0215e0738f4a4CE693FDA5](https://sepolia.etherscan.io/address/0x65af84C702d4CE512d0215e0738f4a4CE693FDA5#code) |
 | ChimeraRaffle | Raffle rounds | [0x1a1a62018Af484B8C3390EDAC7c7f63A8bB22BcD](https://sepolia.etherscan.io/address/0x1a1a62018Af484B8C3390EDAC7c7f63A8bB22BcD#code) |
 | ChimeraAscension | Voluntary NFT retirement | [0xd2E86Fb170dd2aEf71C4FA1f43c4615A0Ef82aBD](https://sepolia.etherscan.io/address/0xd2E86Fb170dd2aEf71C4FA1f43c4615A0Ef82aBD#code) |
-| ChimeraSeason | Season standings and prizes | [0x547c1282C900456d2E398256dCad1254BF5A1d11](https://sepolia.etherscan.io/address/0x547c1282C900456d2E398256dCad1254BF5A1d11#code) |
+| ChimeraSeason | Season standings and prizes | [0x481f627683b277bf9cc3490ddd5adffff4641992](https://sepolia.etherscan.io/address/0x481f627683b277bf9cc3490ddd5adffff4641992#code) |
 | ChimeraDepths | Private dungeon choices | [0xdc87d1a2B997ecaB5f985C4e594Af28236c42d70](https://sepolia.etherscan.io/address/0xdc87d1a2B997ecaB5f985C4e594Af28236c42d70#code) |
 | AshenkinEncounters | Sponsored daily Living Xenos trials | [0xf2aAf9a3dc7b1a58013117f4712ee6214D8F73E4](https://sepolia.etherscan.io/address/0xf2aAf9a3dc7b1a58013117f4712ee6214D8F73E4#code) |
+
+New hunts use the current Colosseum above. The NFT collection is unchanged.
+[Earlier battles and defender withdrawals](https://ashenkin.xyz/?world=archive#/arena/log)
+and [earlier season prizes](https://ashenkin.xyz/?world=archive#/hall) remain
+available. The `legacy` entries in deployment JSON serve these obligations and
+historical proofs; they are not the default destination for new hunts.
+Battle IDs are scoped to their contract, so an earlier battle #1 is distinct
+from the current battle #1.
 
 The internal `Chimera*` identifiers are retained for deployment/ABI compatibility;
 the game and NFT collection are Ashenkin. cZAMA is an external test ERC-7984 token
@@ -135,7 +144,8 @@ not one of these 16 application contracts and not a redeemable game-income promi
 
 [Core addresses and ABIs](frontend/src/chimera/contracts.ashenkin.json) ·
 [Core deployment receipts](contracts/deployments-ashenkin/sepolia.json) ·
-[All 16 creation transactions](docs/verification-20261119/source-verification.json) ·
+[Replacement creation transactions](docs/verification-20261124/source-verification.json) ·
+[Original deployment evidence](docs/verification-20261119/source-verification.json) ·
 [NFT #1 metadata](https://ashenkin.xyz/api/ashenkin-nft/1).
 
 ## Run from a clone

@@ -2,7 +2,7 @@
    Actions (signing) + read hooks for the three new contracts. */
 import { useQuery } from '@tanstack/react-query'
 import { parseEventLogs, type Abi, type Address, type Hex } from 'viem'
-import { ACTIVE_WORLD, CHAIN_ID, COLOSSEUM, DEPLOYED, LAB, ORACLE, RELICS, SEASON_BLOCK, TRAINING, colosseumAbi, getWallet, labAbi, oracleAbi, relicsAbi, trainingAbi, read, scanLogs, send, type Sent } from './chain'
+import { ARCHIVE_MODE, HISTORICAL_COLOSSEUMS, ACTIVE_WORLD, CHAIN_ID, COLOSSEUM, DEPLOYED, LAB, ORACLE, RELICS, SEASON_BLOCK, TRAINING, colosseumAbi, getWallet, labAbi, oracleAbi, relicsAbi, trainingAbi, read, scanLogs, send, type Sent } from './chain'
 import { encryptMany, isZero, privateValues, publicDecryptWithProof, publicValues } from './fhe'
 import { ensureOperator } from './actions'
 import { useLabKeyReady } from './hooks'
@@ -67,7 +67,7 @@ async function sealForHunt(account: Address, moves: number[], step: Step, prepar
 export async function tacticsExplore(account: Address, myId: number, moves: number[], step: Step, prepared?: HuntPlanPreparation) {
   let encounter: HuntEncounter | undefined
   try {
-    if (ACTIVE_WORLD === 'ashenkin' && getWallet().mode === 'circle') {
+    if (ACTIVE_WORLD === 'ashenkin' && !ARCHIVE_MODE && getWallet().mode === 'circle') {
       step('Finding your own encounter in the Ashlands…')
       encounter = validHuntEncounter(await keeperRequest('hunts', { address: account, creatureId: myId }, 45_000), myId, `${CHAIN_ID}:${COLOSSEUM.toLowerCase()}`)
     }
@@ -268,7 +268,7 @@ export function useTWilds(enabled = true, offset = 0) {
   return useQuery({
     queryKey: ['twilds', COLOSSEUM, getWallet().account, offset],
     queryFn: async () => {
-      if (ACTIVE_WORLD === 'ashenkin' && getWallet().mode === 'circle') {
+      if (ACTIVE_WORLD === 'ashenkin' && !ARCHIVE_MODE && getWallet().mode === 'circle') {
         return keeperRequest<{ sightings: { id: number; engaged: boolean }[]; nextOffset: number | null }>(`hunts/rare?address=${getWallet().account}&offset=${offset}`, undefined, 60_000)
       }
       const ids = (await read<bigint[]>(COLOSSEUM, colosseumAbi, 'roamingWilds')).map(Number)
@@ -284,7 +284,7 @@ export function useTWilds(enabled = true, offset = 0) {
 export function useTBCreatureRecord(id: number) {
   return useQuery({
     queryKey: ['tcreature-wins', id],
-    queryFn: async () => Number(await read<number>(COLOSSEUM, colosseumAbi, 'creatureWins', [BigInt(id)])),
+    queryFn: async () => (await Promise.all([COLOSSEUM, ...HISTORICAL_COLOSSEUMS].map(address => read<number>(address, colosseumAbi, 'creatureWins', [BigInt(id)])))).reduce((sum, value) => sum + Number(value), 0),
     enabled: DEPLOYED && Number.isSafeInteger(id) && id > 0,
     refetchInterval: 30_000,
   })
@@ -333,7 +333,8 @@ export function useTStats(account?: Address | null) {
     queryKey: ['tstats', account],
     queryFn: async () => {
       const a = [account!]
-      const [wins, losses, captures, rounds, sweeps] = await Promise.all(['wins', 'losses', 'captures', 'roundsTaken', 'sweeps'].map((f) => read<number>(COLOSSEUM, colosseumAbi, f, a)))
+      const totals = await Promise.all([COLOSSEUM, ...HISTORICAL_COLOSSEUMS].map(address => Promise.all(['wins', 'losses', 'captures', 'roundsTaken', 'sweeps'].map(f => read<number>(address, colosseumAbi, f, a)))))
+      const [wins, losses, captures, rounds, sweeps] = totals.reduce((sum, values) => sum.map((n, i) => n + Number(values[i])), [0, 0, 0, 0, 0])
       return { wins: Number(wins), losses: Number(losses), captures: Number(captures), rounds: Number(rounds), sweeps: Number(sweeps) }
     },
     enabled: DEPLOYED && !!account,

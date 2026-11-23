@@ -1,6 +1,6 @@
 import { Location } from '../game/Location'
 import { useState } from 'react'
-import { addrUrl, short, useWallet, DEPLOYED } from '../chain'
+import { addrUrl, short, useWallet, DEPLOYED, HAS_ARENA_ARCHIVE, ARCHIVE_MODE } from '../chain'
 import { Empty, Link, Panel, Label } from '../ui'
 import { SCORE_RULES, useChronicle, type Keeper } from '../chronicle'
 import { ChronicleFeed } from '../game/ChronicleFeed'
@@ -35,6 +35,7 @@ export default function Hall() {
   return (
     <div className="space-y-8">
       <Location place="hall" />
+      {HAS_ARENA_ARCHIVE && <Panel className="p-3 text-sm"><a className="underline" href={ARCHIVE_MODE ? '/#/hall' : '/?world=archive#/hall'}>{ARCHIVE_MODE ? 'Current season' : 'Earlier season standings and rewards'}</a></Panel>}
 
       <div className="grid gap-8 lg:grid-cols-[1fr_380px] [&>*]:min-w-0">
         <div className="space-y-6">

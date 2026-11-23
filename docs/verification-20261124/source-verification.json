@@ -1,0 +1,46 @@
+{
+  "chainId": 11155111,
+  "checkedAt": "2026-11-24",
+  "contracts": [
+    {
+      "contract": "ChimeraColosseum",
+      "address": "0x8a82a9f78b03b5c61498c7f2b2cd4fc0595e7f38",
+      "creationTransaction": "0x5f8491201691e5a3e382989aa1f489390092308d1fffc576006e8c30c2ed8738",
+      "block": 12198643,
+      "compiler": "v0.8.27+commit.40a35a09",
+      "optimizationRuns": "800",
+      "constructorArguments": "000000000000000000000000233d680fc473c36b0d1c6c32dc8b23eaecac8af2000000000000000000000000f2d628d2598af4eaf94cb76a437ff86ca78ffbfb",
+      "etherscan": "https://sepolia.etherscan.io/address/0x8a82a9f78b03b5c61498c7f2b2cd4fc0595e7f38#code",
+      "sourceVerified": true,
+      "abiPublished": true
+    },
+    {
+      "contract": "ChimeraSeason",
+      "address": "0x481f627683b277bf9cc3490ddd5adffff4641992",
+      "creationTransaction": "0xa0a0ab7c569276f7c0a9a98f26ee586e45fe5fef105ebe483cbdbfd0e48a8b70",
+      "block": 12198644,
+      "compiler": "v0.8.27+commit.40a35a09",
+      "optimizationRuns": "800",
+      "constructorArguments": "0000000000000000000000008a82a9f78b03b5c61498c7f2b2cd4fc0595e7f380000000000000000000000009c79eba3b3959c0f2f9d14048704407db99ddfd8000000000000000000000000c76cd75830ab24ae2bd2ec74ba83c8d8a9dd06100000000000000000000000002132c2e0f76382dc58414fbbff7068619009d906",
+      "etherscan": "https://sepolia.etherscan.io/address/0x481f627683b277bf9cc3490ddd5adffff4641992#code",
+      "sourceVerified": true,
+      "abiPublished": true
+    }
+  ],
+  "websiteChecks": {
+    "nftCollectionUnchanged": true,
+    "activeArenaAndSeasonLinksVerified": true,
+    "previousBattle2510Settled": true,
+    "archiveBattle1KmsMatchesSepolia": true,
+    "publicTokenUriAndWasmPassed": true,
+    "mobileViewport": 390,
+    "pageErrors": 0
+  },
+  "tests": {
+    "contracts": 133,
+    "backend": 130,
+    "frontend": 120,
+    "lintErrors": 0,
+    "existingLintWarnings": 63
+  }
+}

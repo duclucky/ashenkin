@@ -36,13 +36,25 @@ device, not encrypted by Zama and not protected from malicious browser code.
   and encrypted inheritance/mutation. Visible phenotype traits become public;
   hidden loci remain subject to ACL permissions.
 - [Colosseum](../contracts/contracts/ChimeraColosseum.sol) imports a plan with an
-  input proof bound to the contract and sender. Wild plans use encrypted random
-  values. [Combat](../contracts/contracts/ChimeraCombat.sol) scores each side with
+  input proof bound to the contract and sender. The updated wild-plan source uses
+  three independent encrypted 64-bit random samples before reduction modulo 3.
+  Each sample is reduced before casting to the existing packed 8-bit plan. For
+  one move, the largest probability gap between choices is at most `1 / 2^64`,
+  instead of `1 / 256` with the original 8-bit samples. This is negligible bias,
+  not exact mathematical uniformity. No extra transaction or decryption round is
+  introduced. The active Sepolia Colosseum uses this 64-bit sampling. The
+  earlier Colosseum remains accessible for pending settlement and historical
+  proofs; its original 8-bit sampling is unchanged.
+  [Combat](../contracts/contracts/ChimeraCombat.sol) still scores each side with
   an independent encrypted 0–31 roll and move/element bonuses.
+  [Entropy, ACL and proof regression test](../contracts/test/WildPlanFairness.ts).
 - [Encounters](../contracts/contracts/AshenkinEncounters.sol) generates encrypted
   entropy onchain. It selects encounter, difficulty, luck and loot, compares the
   NFT's hidden battle profile, and opens only the packed outcome. There is at
   most one draw per NFT per UTC day, restricted to the day's population snapshot.
+  The current kind mapping uses two random bits modulo 3: kinds 0, 1 and 2 have
+  probabilities 50%, 25% and 25%. Difficulty tiers have probabilities 4/8, 3/8
+  and 1/8. These are weighted distributions, not equally likely categories.
 
 These are Zama FHE random operations inside contract execution, not backend RNG
 or browser rolls. Some categorical choices use modulo reduction and have the
@@ -72,7 +84,7 @@ sequenceDiagram
 
 The settlement checks the KMS proof for the exact handles stored for that battle,
 then records the winner and applies transfers. Anyone can submit a valid public
-settlement; a configured sponsor is optional. [Guest verification](https://ashenkin.xyz/#/arena/log/1)
+settlement; a configured sponsor is optional. [Guest verification](https://ashenkin.xyz/?world=archive#/arena/log/1)
 repeats the public result comparison without a wallet or new transaction. This
 frontend check does not independently prove every roll; it relies on Zama's
 protocol and the settlement contract's accepted proof.

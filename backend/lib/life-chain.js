@@ -13,7 +13,7 @@ const { sepolia } = require('viem/chains')
 const { sponsorClients } = require('./settlement-sponsor')
 const { sponsorLane, blockSponsor } = require('./sponsor-lane')
 const { RPC, zama } = require('./zama')
-const { addresses: A } = require('./ashenkin.json')
+const { addresses: A, legacy = {} } = require('./ashenkin.json')
 const { lifeService } = require('./life')
 const ABI = parseAbi([
   'function lab() view returns (address)',
@@ -59,7 +59,7 @@ function livingChain({
       functionName,
       args,
     })
-  const excluded = new Set(Object.values(A).map((a) => a.toLowerCase()))
+  const excluded = new Set([...Object.values(A), ...Object.values(legacy)].map((a) => a.toLowerCase()))
   if (account)
     blockSponsor(account.address, () => !!store.life.state(world).operation)
   let checked = false

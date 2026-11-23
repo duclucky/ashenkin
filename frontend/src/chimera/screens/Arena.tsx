@@ -4,7 +4,7 @@ import { ProofButton } from '../game/ProofDrawer'
 import { GuestGate } from '../game/GuestGate'
 import { Compass, Dice5, Lock, Shield, Swords, ScrollText, Eye, RefreshCw } from 'lucide-react'
 import { Addr, Button, CreatureCard, Empty, Label, Link, Panel, go, useAction } from '../ui'
-import { ACTIVE_WORLD, CHAIN_ID, COLOSSEUM, DEPLOYED, TRAINING, useWallet, errorText, type Sent } from '../chain'
+import { ARCHIVE_MODE, HAS_ARENA_ARCHIVE, ACTIVE_WORLD, CHAIN_ID, COLOSSEUM, DEPLOYED, TRAINING, useWallet, errorText, type Sent } from '../chain'
 import { xpGrantedFromReceipt } from '../game/expedition-progression'
 import { useDefenders, useMyCreatures, useNow, useRefresh, fmtDuration } from '../hooks'
 import { withdrawDefender } from '../actions'
@@ -59,6 +59,7 @@ export default function Arena({ preset, practice = false, starter = false, log =
   defenderId?: number
   defend?: boolean
 }) {
+  log = log || ARCHIVE_MODE
   const { account, chainId } = useWallet()
   const mine = useMyCreatures(account)
   const [champ, setChamp] = useState<number | null>(preset ?? null)
@@ -119,6 +120,8 @@ export default function Arena({ preset, practice = false, starter = false, log =
   if (!DEPLOYED) return <Empty title="The Colosseum opens once the contracts are live" />
   if (!account && log) return <div className="space-y-5"><Location place="arena" /><Log run={run} battleLookup={battleLookup} /></div>
 
+  if (ARCHIVE_MODE) return <div className="space-y-5"><Location place="arena" /><Panel className="p-3 text-sm"><b>Earlier Colosseum</b><p>Finish pending fights, inspect proofs or recall a defender.</p><a href="/#/arena" className="underline">Return to the current Colosseum</a></Panel><Log run={run} battleLookup={battleLookup} onReveal={b => resolve({battleId:b.id,handles:b.handles,myId:b.challengerId,foeId:b.opponentId,kind:b.kind,asDefender:b.opponent.toLowerCase()===account?.toLowerCase(),mine:loadPlan(b.id)})} /><ArchivedDefenders run={run} /></div>
+
   const cd = (ready.data ?? 0) - now
   const huntDisabled = !champ || ready.data == null || cd > 0 || !!busy
 
@@ -170,6 +173,7 @@ export default function Arena({ preset, practice = false, starter = false, log =
 
   return (
     <div className="space-y-5">
+      {HAS_ARENA_ARCHIVE && <Panel className="p-3 text-sm"><a className="underline" href={ARCHIVE_MODE ? '/#/arena' : '/?world=archive#/arena/log'}>{ARCHIVE_MODE ? 'Return to the current Colosseum' : 'Earlier battles and defender withdrawals'}</a></Panel>}
       {practice ? <h1 className={starter ? 'sr-only' : 'chm-ring-title font-pixel'}>Colosseum</h1> : (
         <Location place="arena">{account && stats.data && <span>{stats.data.wins} wins · {stats.data.losses} losses · {stats.data.captures} captures</span>}</Location>
       )}
@@ -213,7 +217,7 @@ export default function Arena({ preset, practice = false, starter = false, log =
               <button key={k} aria-pressed={tab === k} onClick={() => setTab(k)} className="chm-mode"><Icon className="h-4 w-4" aria-hidden="true" />{label}</button>
             ))}
           </div>
-          {tab !== 'log' && <div className="chm-arena-workbench">
+          {!ARCHIVE_MODE && tab !== 'log' && <div className="chm-arena-workbench">
             {mine.isPending ? <div className="chm-panel min-h-[340px] animate-pulse" role="status" aria-label="Loading your champions" /> : mine.isError ? <Empty title="Could not read your champions"><Button variant="ghost" onClick={() => mine.refetch()}>Try again</Button></Empty> : mine.data?.length ? <ArenaPreparation ids={mine.data} selected={champ} onSelect={setChamp} duel={tab === 'duel'} /> : <Empty title="No specimens yet"><Link to="lab" className="font-bold underline">Hatch an embryo at the Lab</Link> to start your first hunt.</Empty>}
             <div className="chm-arena-console">
               <div className="chm-console-heading"><span>YOUR BATTLE PLAN</span><small>{champ && (cd > 0 ? `Recovering ${fmtDuration(cd)}` : 'Champion ready')}</small></div>
@@ -227,8 +231,8 @@ export default function Arena({ preset, practice = false, starter = false, log =
               </div>}
             </div>
           </div>}
-          {tab === 'hunt' && <Hunts roaming={roaming} disabled={huntDisabled} onChallenge={hunt} offset={rareOffset} onPage={setRareOffset} />}
-          {tab === 'duel' && <Duels target={defenderId} champ={champ} cd={cd} busy={busy} run={run} plan={plan} onDuel={(d, stake) => start(1, d, (st) => tacticsDuel(account, champ!, d, stake, plan, st))} />}
+          {!ARCHIVE_MODE && tab === 'hunt' && <Hunts roaming={roaming} disabled={huntDisabled} onChallenge={hunt} offset={rareOffset} onPage={setRareOffset} />}
+          {!ARCHIVE_MODE && tab === 'duel' && <Duels target={defenderId} champ={champ} cd={cd} busy={busy} run={run} plan={plan} onDuel={(d, stake) => start(1, d, (st) => tacticsDuel(account, champ!, d, stake, plan, st))} />}
           {tab === 'log' && (
             <Log
               run={run}
@@ -512,4 +516,13 @@ function LegacyDefenders({ run }: { run: Run }) {
       ))}
     </Panel>
   )
+}
+
+function ArchivedDefenders({run}: {run: Run}) {
+  const {account} = useWallet()
+  const query = useTDefenders()
+  const refresh = useRefresh()
+  const mine = (query.data ?? []).filter(d => d.keeper.toLowerCase() === account?.toLowerCase())
+  if (!mine.length) return null
+  return <Panel className="p-3 text-sm"><b>Your earlier defender stakes</b>{mine.map(d=><Button key={d.id} onClick={()=>run('Recall defender', st=>tacticsWithdraw(d.id,st),'Stake returned').then(result=>result&&refresh('tdefenders','balHandle'))}>Recall #{d.id}</Button>)}</Panel>
 }

@@ -1,3 +1,4 @@
+import { deploymentView } from './deployment-view'
 import { useSyncExternalStore } from 'react'
 import {
   createPublicClient,
@@ -38,6 +39,7 @@ type Deployment = {
   p1Block?: number
   raffleBlock?: number
   depthsBlock?: number
+  settlementWorld?: string
   legacy?: Record<string, Address>
   addresses: Record<Names, Address | null>
   abis: Record<Names, Abi>
@@ -45,10 +47,12 @@ type Deployment = {
 
 const v1 = deployment as unknown as Deployment
 const v2 = deploymentV2 as unknown as Deployment | null
-const release = ashenkinDeployment as unknown as Deployment
+const releaseSource = ashenkinDeployment as unknown as Deployment
 const hasTestDeployment = v2?.chainId === v1.chainId && Object.keys(v1.addresses).every(name => !!v2.addresses[name as Names])
 // Preserve NFT and proof links for the two older Sepolia collections.
 const requestedWorld = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('world')
+export const ARCHIVE_MODE = requestedWorld === 'archive' && !!releaseSource.legacy?.ChimeraColosseum
+const release = deploymentView(releaseSource, ARCHIVE_MODE)
 export const ACTIVE_WORLD = hasTestDeployment && requestedWorld === 'v2' ? 'v2' : requestedWorld === 'original' ? 'v1' : 'ashenkin'
 const dep = ACTIVE_WORLD === 'v2' ? v2! : ACTIVE_WORLD === 'v1' ? v1 : release
 export const NFT_API = ACTIVE_WORLD === 'v2' ? 'nft-v2' : ACTIVE_WORLD === 'v1' ? 'nft' : 'ashenkin-nft'
@@ -66,6 +70,10 @@ export const QUESTS = at('ChimeraQuests')
 export const TRAINING = at('ChimeraTraining')
 /** Season of Masks: Blind Tactics arena, relic caches, Oracle's Riddle. */
 export const COLOSSEUM = at('ChimeraColosseum')
+export const SETTLEMENT_WORLD = ACTIVE_WORLD === 'ashenkin' ? dep.settlementWorld || 'ashenkin' : ACTIVE_WORLD
+export const HISTORICAL_COLOSSEUMS = ACTIVE_WORLD === 'ashenkin' && !ARCHIVE_MODE && dep.legacy?.ChimeraColosseum ? [dep.legacy.ChimeraColosseum] : []
+export const HISTORICAL_SEASONS = ACTIVE_WORLD === 'ashenkin' && !ARCHIVE_MODE && dep.legacy?.ChimeraSeason ? [dep.legacy.ChimeraSeason] : []
+export const HAS_ARENA_ARCHIVE = ACTIVE_WORLD === 'ashenkin' && !!dep.legacy?.ChimeraColosseum
 export const RELICS = at('ChimeraRelics')
 export const ORACLE = at('ChimeraOracle')
 /** P1: Ascension altar (sacrifice for XP) and the three Season thrones. */

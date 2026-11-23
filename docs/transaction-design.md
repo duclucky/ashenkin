@@ -61,6 +61,20 @@ giao dịch cộng thêm hai block. UI đọc receipt và event mong đợi trư
 kết quả. Thời gian lấy proof, mạng Circle/RPC, ngân sách và block Sepolia vẫn có
 thể làm chậm một hành động.
 
+## Current and earlier Colosseum
+
+New settlement requests use the deployment's `settlementWorld`, which includes
+the active Colosseum address. The earlier `world=ashenkin` remains bound to the
+previous Colosseum so persisted jobs and signed payloads retain their meaning.
+A battle ID alone is never a cross-deployment identity. Both routes share the
+same NFT Lab; accumulated public combat totals include both Colosseums.
+
+The archive view allows pending proofs and defender withdrawals. It does not
+offer new defender deposits or new exploration. The earlier Season remains
+available to finish its existing season and prizes; the current Season points
+to the replacement Colosseum.
+
+
 ## Khôi phục và thử lại
 
 Backend cộng gas Circle còn dự phòng theo từng ví trước khi ký lệnh mới. Receipt

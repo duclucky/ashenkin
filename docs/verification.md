@@ -40,6 +40,37 @@ claimed fixed. `npm run lint` permits warnings but fails on errors.
 The November 19 patch results and deployed-bytecode comparison are recorded in
 [the machine-readable check summary](verification-20261119/checks.json).
 
+## November 24: replacement Colosseum and Season
+
+The active Colosseum uses three independent encrypted 64-bit samples for wild
+moves, reduced modulo 3 before packing into the existing plan. This reduces the
+largest per-choice probability gap from `1/256` to `1/2^64`; it does not claim
+perfect uniformity or add a signing/decryption round. The Season was replaced
+because its Colosseum reference is immutable. The NFT Lab and existing NFTs are
+unchanged. [Fairness and ACL test](../contracts/test/WildPlanFairness.ts).
+
+The VPS checks passed **133 contract, 130 backend and 120 frontend tests**.
+Type checking and production build succeeded.
+Lint has zero errors and the same 63 existing warnings. New regression cases
+cover cross-contract battle-ID collisions, stable routing of earlier settlement
+jobs, archived decryption scope, exclusion of wild populations from sponsored
+member gifts, and settlement/capture across the Lab arena change.
+
+The [replacement deployment receipts](../contracts/deployments-ashenkin/sepolia.json)
+identify the current contracts and completed configuration. Both replacement
+contracts returned `Pass - Verified` from Etherscan; subsequent source/ABI reads
+confirmed their names and constructor arguments.
+[Replacement source-verification evidence](verification-20261124/source-verification.json).
+The November 19 explorer and bytecode records below are historical evidence for
+the original deployment, including the two archived contracts.
+
+Earlier battles and their pending proofs remain bound to their original contract.
+The [earlier Colosseum](https://ashenkin.xyz/?world=archive#/arena/log) supports
+settlement and defender withdrawals, while the
+[earlier Season](https://ashenkin.xyz/?world=archive#/hall) retains its standings and
+prize access. Public combat totals include both Colosseums. New gameplay uses the
+current deployment; this is not a token or NFT migration.
+
 ## November 20: hunts and pipelined settlement
 
 Circle wallet admission now includes the gas still reserved by provider-pending
@@ -95,7 +126,7 @@ hosted signer separation; no production transaction code or contract changed.
 | Guest proof | Three public KMS winner bits matched the settled Sepolia battle and the majority winner. No account, signature or new transaction was used. |
 | Source/runtime consistency | Runtime bytecode for all 16 deployed application contracts matched the clean compiler output after masking constructor immutable ranges. This does not verify those masked values or establish an independent security audit. |
 
-[Public battle #1](https://ashenkin.xyz/#/arena/log/1) ·
+[Public battle #1](https://ashenkin.xyz/?world=archive#/arena/log/1) ·
 [Opening transaction](https://sepolia.etherscan.io/tx/0xdd102d9b3391f71ee5539ab71d9d0324823e5e3c9ccd1446ae05d8440f1aeddd) ·
 [Settlement transaction](https://sepolia.etherscan.io/tx/0xab52e10d32f2b05bd0b3b4dc09fd58bd72a47bc869b1f02cddcc90b13c4e9d1e) ·
 [Runtime comparison](verification-20261119/bytecode-comparison.json).

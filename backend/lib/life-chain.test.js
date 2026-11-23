@@ -41,3 +41,10 @@ test('the new worker is disabled without a deployed contract; invalid deployment
   assert.equal(productionLife({}, {}), null)
   assert.throws(() => productionLife({}, { ASHENKIN_ENCOUNTERS_ADDRESS: 'wrong' }), /address/)
 })
+
+test('archived wild populations are excluded from sponsored member gifts', async()=>{
+ const old=require('./ashenkin.json').legacy.ChimeraColosseum
+ const reader={readContract:async()=>old}
+ const chain=livingChain({address:A.ChimeraExpeditions,reader,store:{},world:'archive-filter'})
+ assert.equal(await chain.eligible(7),false)
+})

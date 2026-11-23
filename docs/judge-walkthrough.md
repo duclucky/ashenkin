@@ -30,7 +30,7 @@ another hunt. The settled record determines the result; animation presents it.
 
 ## Immediate public proof check
 
-Open [Wild Hunt #1](https://ashenkin.xyz/#/arena/log/1) as a guest and select
+Open [Wild Hunt #1](https://ashenkin.xyz/?world=archive#/arena/log/1) as a guest and select
 Verify the rounds → Verify all three rounds. Keliakor won rounds 1 and 2 and lost
 round 3. This is a historical real match, not a new guest-played match.
 

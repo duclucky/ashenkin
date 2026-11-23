@@ -4,7 +4,7 @@ import { ASCENSION, DEPTHS, DEPTHS_BLOCK, P1_BLOCK, RAFFLE, RAFFLE_BLOCK, SEASON
 import { RAFFLE_LIVE } from './raffle'
 import { DEPTHS_LIVE } from './depths'
 import { P1_LIVE, SEAT_NAMES } from './p1'
-import { ARENA, COLOSSEUM, DEPLOYED, EXPEDITIONS, LAB, LEGACY_TRAINING, MARKET, OLD_RAIDS, ORACLE, RAID, RELICS, SEASON_BLOCK, TRAINING, arenaAbi, colosseumAbi, expeditionsAbi, labAbi, marketAbi, oracleAbi, publicClient, raidAbi, relicsAbi, scanLogs, trainingAbi } from './chain'
+import { HISTORICAL_COLOSSEUMS, HISTORICAL_SEASONS, ARENA, COLOSSEUM, DEPLOYED, EXPEDITIONS, LAB, LEGACY_TRAINING, MARKET, OLD_RAIDS, ORACLE, RAID, RELICS, SEASON_BLOCK, TRAINING, arenaAbi, colosseumAbi, expeditionsAbi, labAbi, marketAbi, oracleAbi, publicClient, raidAbi, relicsAbi, scanLogs, trainingAbi } from './chain'
 
 /** Everything that happened in the Arkhive, rebuilt from public events. Hidden values stay hidden: we only show what the chain already shows. */
 export type ChronicleKind = 'hatch' | 'breed' | 'wild' | 'sequence' | 'verify' | 'win' | 'loss' | 'capture' | 'duel' | 'expedition' | 'level' | 'evolve' | 'strike' | 'slain' | 'listed' | 'sold' | 'relic' | 'fuse' | 'oracle' | 'solve' | 'ascend' | 'throne' | 'raffle' | 'depths'
@@ -36,12 +36,12 @@ function decode(logs: Log[], address: Address | Address[], abi: unknown): Ev[] {
   return parseEventLogs({ abi: abi as Abi, logs: mine }) as unknown as Ev[]
 }
 
-function build(logs: Log[]) {
+export function buildChronicle(logs: Log[]) {
   const items: ChronicleItem[] = []
   const keepers = new Map<string, Keeper>()
   const k = (a: Address) => {
     const id = a.toLowerCase()
-    if (id === zeroAddress || id === ARENA.toLowerCase() || id === COLOSSEUM.toLowerCase()) return null
+    if (id === zeroAddress || id === ARENA.toLowerCase() || [COLOSSEUM, ...HISTORICAL_COLOSSEUMS].some(address => id === address.toLowerCase())) return null
     let v = keepers.get(id)
     if (!v) keepers.set(id, (v = { addr: a, score: 0, wins: 0, losses: 0, captures: 0, strikes: 0, kills: 0, births: 0, verified: 0, topLevel: 0, expeditions: 0, trades: 0, relics: 0, solves: 0, sweeps: 0 }))
     return v
@@ -53,7 +53,7 @@ function build(logs: Log[]) {
     const a = e.args
     if (e.eventName === 'Hatched') {
       const id = Number(a.id)
-      if (a.owner.toLowerCase() === ARENA.toLowerCase() || a.owner.toLowerCase() === COLOSSEUM.toLowerCase()) {
+      if (a.owner.toLowerCase() === ARENA.toLowerCase() || [COLOSSEUM, ...HISTORICAL_COLOSSEUMS].some(address => a.owner.toLowerCase() === address.toLowerCase())) {
         push(e, 'wild', a.owner, `A wild creature #${id} stalks into the Colosseum`, 'arena', id)
         continue
       }
@@ -73,9 +73,9 @@ function build(logs: Log[]) {
   const battles = new Map<string, { kind: number; challenger: Address; me: number; foe: number }>()
   for (const e of decode(logs, ARENA, arenaAbi)) {
     const a = e.args
-    if (e.eventName === 'BattleStarted') battles.set(String(a.battleId), { kind: Number(a.kind), challenger: a.challenger, me: Number(a.challengerId), foe: Number(a.opponentId) })
+    if (e.eventName === 'BattleStarted') battles.set(`${e.address.toLowerCase()}:${a.battleId}`, { kind: Number(a.kind), challenger: a.challenger, me: Number(a.challengerId), foe: Number(a.opponentId) })
     else if (e.eventName === 'BattleSettled') {
-      const b = battles.get(String(a.battleId))
+      const b = battles.get(`${e.address.toLowerCase()}:${a.battleId}`)
       if (!b) continue
       const ch = k(b.challenger)
       if (a.challengerWon) {
@@ -97,11 +97,11 @@ function build(logs: Log[]) {
   }
 
   const tb = new Map<string, { kind: number; challenger: Address; me: number; foe: number }>()
-  for (const e of decode(logs, COLOSSEUM, colosseumAbi)) {
+  for (const e of decode(logs, [COLOSSEUM, ...HISTORICAL_COLOSSEUMS], colosseumAbi)) {
     const a = e.args
-    if (e.eventName === 'BattleStarted') tb.set(String(a.battleId), { kind: Number(a.kind), challenger: a.challenger, me: Number(a.challengerId), foe: Number(a.opponentId) })
+    if (e.eventName === 'BattleStarted') tb.set(`${e.address.toLowerCase()}:${a.battleId}`, { kind: Number(a.kind), challenger: a.challenger, me: Number(a.challengerId), foe: Number(a.opponentId) })
     else if (e.eventName === 'BattleSettled') {
-      const b = tb.get(String(a.battleId))
+      const b = tb.get(`${e.address.toLowerCase()}:${a.battleId}`)
       if (!b) continue
       const ch = k(b.challenger)
       // `rounds` is a bitmask of the rounds the challenger took
@@ -166,7 +166,7 @@ function build(logs: Log[]) {
       const a = e.args
       if (e.eventName === 'Ascended') push(e, 'ascend', a.keeper, `sacrificed #${a.offeringId} at the Ascension altar: #${a.heroId} +${a.xp} XP`, `creature/${a.heroId}`, Number(a.heroId))
     }
-    for (const e of decode(logs, SEASON, seasonAbi)) {
+    for (const e of decode(logs, [SEASON, ...HISTORICAL_SEASONS], seasonAbi)) {
       const a = e.args
       if (e.eventName === 'ThroneClaimed')
         push(e, 'throne', a.keeper, `took the ${SEAT_NAMES[Number(a.seat)] ?? 'throne'} with ${a.score} season pts${a.previous !== zeroAddress ? ` from ${String(a.previous).slice(0, 6)}…` : ''}`, 'hall')
@@ -257,12 +257,12 @@ export function useChronicle() {
     queryFn: async () => {
       const [base, season, p1, p2, p3] = await Promise.all([
         scanLogs('world', [LAB, ARENA, EXPEDITIONS, ...(LEGACY_TRAINING ? [LEGACY_TRAINING] : []), RAID, ...OLD_RAIDS, MARKET]),
-        scanLogs('season', [COLOSSEUM, RELICS, ORACLE, TRAINING], SEASON_BLOCK),
-        P1_LIVE ? scanLogs('p1', [ASCENSION, SEASON], P1_BLOCK) : Promise.resolve([]),
+        scanLogs('season', [COLOSSEUM, ...HISTORICAL_COLOSSEUMS, RELICS, ORACLE, TRAINING], SEASON_BLOCK),
+        P1_LIVE ? scanLogs('p1', [ASCENSION, SEASON, ...HISTORICAL_SEASONS], P1_BLOCK) : Promise.resolve([]),
         RAFFLE_LIVE ? scanLogs('raffle', [RAFFLE], RAFFLE_BLOCK) : Promise.resolve([]),
         DEPTHS_LIVE ? scanLogs('depths', [DEPTHS], DEPTHS_BLOCK) : Promise.resolve([]),
       ])
-      return build([...base, ...season, ...p1, ...p2, ...p3])
+      return buildChronicle([...base, ...season, ...p1, ...p2, ...p3])
     },
     enabled: DEPLOYED,
     refetchInterval: 30_000,

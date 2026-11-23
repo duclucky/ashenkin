@@ -422,9 +422,11 @@ contract ChimeraColosseum is ZamaEthereumConfig, Ownable, IERC721Receiver {
     }
 
     function _randomPlan() private returns (euint8 plan) {
-        plan = FHE.rem(FHE.randEuint8(), 3);
-        plan = FHE.or(plan, FHE.shl(FHE.rem(FHE.randEuint8(), 3), 2));
-        plan = FHE.or(plan, FHE.shl(FHE.rem(FHE.randEuint8(), 3), 4));
+        // Three independent 64-bit encrypted samples keep the probability gap
+        // between moves at most 2^-64 without an extra decrypt/retry round.
+        plan = FHE.asEuint8(FHE.rem(FHE.randEuint64(), 3));
+        plan = FHE.or(plan, FHE.shl(FHE.asEuint8(FHE.rem(FHE.randEuint64(), 3)), 2));
+        plan = FHE.or(plan, FHE.shl(FHE.asEuint8(FHE.rem(FHE.randEuint64(), 3)), 4));
     }
 
     function _keepPlan(euint8 plan, address keeper) private returns (euint8) {
