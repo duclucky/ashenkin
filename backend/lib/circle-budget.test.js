@@ -31,3 +31,12 @@ test('pending detail lookup refuses a mismatched wallet, chain or transaction ID
   await assert.rejects(f.send(),e=>e.code==='CIRCLE_GAS_RESERVED'&&e.notSubmitted);assert.equal(f.state.sends,0);
  }
 });
+
+test('insufficient balance and excessive gas expose distinct pre-signing refusal codes',async()=>{
+ const poor=fixture();poor.state.balance=1n;
+ await assert.rejects(poor.send(),e=>e.status===409&&e.code==='GAS_BALANCE_LOW'&&e.notSubmitted===true);
+ assert.equal(poor.state.sends,0);
+ const large=fixture();large.chain.estimateGas=async()=>16000001n;
+ await assert.rejects(large.send(),e=>e.status===409&&e.code==='GAS_LIMIT_EXCEEDED'&&e.notSubmitted===true);
+ assert.equal(large.state.sends,0);
+});

@@ -135,3 +135,34 @@ test('read-only status recovers a journal hash even if the original response was
  })
  await withServer({getJob:async()=>null},async submit=>{const response=await submit.status(body);assert.deepEqual(await response.json(),{hash:null,state:'unknown'})})
 });
+
+
+test('only a durable idempotent sponsor explicitly permits replay of a missing job', async () => {
+  await withServer({getJob: async () => null, idempotent: true}, async submit => {
+    const response = await submit.status(body)
+    assert.deepEqual(await response.json(), {hash: null, state: 'unknown', retryable: true})
+  })
+  await withServer({getJob: async () => null}, async submit => {
+    const response = await submit.status(body)
+    assert.deepEqual(await response.json(), {hash: null, state: 'unknown'})
+  })
+})
+
+test('an active proof is reported as preparing without inviting another request', async () => {
+  let started, release
+  const entered = new Promise(resolve => { started = resolve })
+  const blocked = new Promise(resolve => { release = resolve })
+  await withServer({
+    idempotent: true, getJob: async () => null,
+    read: async () => [{status: 1}, handles],
+    prove: async () => { started(); await blocked; return {abiEncodedClearValues:'0x01',decryptionProof:'0x02'} },
+    send: async () => hash,
+  }, async submit => {
+    const pending = submit(body)
+    await entered
+    try {
+      const response = await submit.status(body)
+      assert.deepEqual(await response.json(), {hash: null, state: 'preparing'})
+    } finally { release(); await pending }
+  })
+})

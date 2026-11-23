@@ -38,7 +38,7 @@ function circleKeepers(env, client, chainClient) {
           reservedCircleGas(client, keeper),
         ])
         const gas = estimate * 15n / 10n
-        if (estimate > 16_000_000n) throw problem(409, 'This action exceeds the Sepolia transaction gas limit.')
+        if (estimate > 16_000_000n) throw Object.assign(problem(409, 'This action exceeds the Sepolia transaction gas limit.'), {code:'GAS_LIMIT_EXCEEDED'})
         const gasLimit = gas > 16_000_000n ? 16_000_000n : gas
         const quotes = [ratesResponse.data?.medium, ratesResponse.data?.high]
         for (let attempt = 0; attempt < quotes.length; attempt++) {
@@ -50,7 +50,7 @@ function circleKeepers(env, client, chainClient) {
           if (maxFee > parseGwei(env.CHIMERA_SETTLEMENT_MAX_GWEI || '3')) {
             throw problem(503, 'Starter sponsorship is temporarily unavailable.')
           }
-          if (gasLimit * maxFee > balance) throw problem(409, 'Your game wallet needs more Sepolia ETH for this action.')
+          if (gasLimit * maxFee > balance) throw Object.assign(problem(409, 'Your game wallet needs more Sepolia ETH for this action.'), {code:'GAS_BALANCE_LOW'})
           if (gasLimit * maxFee + reserved > balance) {
             console.info(JSON.stringify({event:'keeper-circle-budget-wait',requestId:request.id,reservedWei:String(reserved),requiredWei:String(gasLimit*maxFee),balanceWei:String(balance)}))
             throw budgetWaiting()

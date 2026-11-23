@@ -56,7 +56,7 @@ function createSettlementSponsor(env = process.env, clients = interactiveClients
       const inst = await zama()
       return inst.publicDecrypt(handles)
     },
-    ...(pipeline?{getJob:key=>pipeline.getJob(key),tick:()=>pipeline.tick(),close:()=>pipeline.close()}:{}),
+    ...(pipeline?{idempotent:true,getJob:key=>pipeline.getJob(key),tick:()=>pipeline.tick(),close:()=>pipeline.close()}:{}),
     async send(call,job) {
       if(pipeline)return pipeline.send(call,job)
       return sponsorLane(account.address, async () => {

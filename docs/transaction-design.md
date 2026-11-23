@@ -78,8 +78,19 @@ không suy ra chưa gửi chỉ từ việc nonce chưa tăng. Việc đối so�
 hay cấp thêm ETH. Dữ liệu intent và trạng thái hủy phải lưu cùng keeper SQLite.
 
 `GET /api/settlement?world=ashenkin&kind=battle&id=<id>&handles=<h1,h2,h3>` là phép
-đọc để lấy hash/state đã biết. `unknown` không chứng minh rằng được phép ký lại.
-POST của cùng job dùng hash bền vững; các payload không khớp bị từ chối.
+đọc để lấy hash/state đã biết. `preparing` cho biết proof đang được xử lý và client
+phải tiếp tục chờ. `unknown` đơn lẻ không chứng minh rằng được phép ký lại.
+Chỉ sponsor có journal bền vững mới trả thêm `retryable=true` khi không có job
+đã lưu hoặc proof đang xử lý. Client được thử lại đúng cùng world, loại tác vụ,
+ID và handles; đây là replay cùng job key, không phải tạo hành động mới. Nếu đã
+ký giữa hai lượt đọc, POST trả hash cũ; nếu process khởi động lại, journal vẫn
+ngăn cấp nonce mới cho cùng job. Các payload không khớp bị từ chối.
+
+Từ chối trước khi gửi vì số dư không đủ cho riêng lệnh mới trả HTTP 409 với
+`GAS_BALANCE_LOW` và `notSubmitted=true`; vượt giới hạn gas giao dịch dùng
+`GAS_LIMIT_EXCEEDED`. Log giữ mã nguyên nhân và dấu chưa gửi, không ghi payload
+provider hay thông tin xác thực. Những mã này khác `CIRCLE_GAS_RESERVED`, vốn
+chỉ yêu cầu đợi dự phòng các giao dịch cũ được giải phóng.
 
 Trình duyệt thử lại tối đa ba lần khi nhận HTTP 429 báo từ chối trước khi ký,
 trong cùng hoạt cảnh. Timeout hoặc lỗi mạng chưa rõ kết quả phải đối soát thay

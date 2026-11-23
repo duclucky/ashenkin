@@ -24,3 +24,7 @@ test('the interactive signer is distinct from the offline signer and never needs
  const f=fixture(t),fs=require('node:fs'),path=require('node:path'),{interactiveClients}=require('./settlement-sponsor'),{privateKeyToAccount}=require('viem/accounts');
  const pk='0x'+'34'.repeat(32),target=privateKeyToAccount(pk),file=path.join(f.dir,'interactive-key.json');fs.writeFileSync(file,JSON.stringify({pk}),{mode:0o600});const env={ASHENKIN_INTERACTIVE_KEY_FILE:file,ASHENKIN_INTERACTIVE_EXPECTED_ADDRESS:target.address,CHIMERA_SETTLEMENT_EXPECTED_ADDRESS:f.account.address};assert.equal(interactiveClients(env).account.address,target.address);assert.throws(()=>interactiveClients({...env,CHIMERA_SETTLEMENT_EXPECTED_ADDRESS:target.address}),/separate expected signer/);
 });
+
+test('the durable sponsor advertises idempotent job replay capability', t => {
+ const f=fixture(t),s=f.make();t.after(()=>s.close());assert.equal(s.idempotent,true)
+});

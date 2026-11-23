@@ -199,6 +199,8 @@ function keeperRouter(config) {
           requestId: request.id, keeperId: keeper.id, wallet: keeper.address,
           destination: call.address, method: call.name ?? (starter ? 'hatchGenesis' : undefined),
           status: error.status ?? error.error?.response?.status ?? error.response?.status, circleCode: response?.code,
+          code: typeof error.code==='string' && /^[A-Z_]+$/.test(error.code) ? error.code : undefined,
+          notSubmitted: error.notSubmitted === true,
           reasons: Array.isArray(response?.errors) ? response.errors.map(item => item.error).filter(item => typeof item === 'string' && /^[a-z_]+$/i.test(item)).slice(0, 5) : undefined,
         }))
         // Ambiguous acknowledgement is recovered by refId, never blindly resent.
@@ -381,6 +383,7 @@ function keeperRouter(config) {
   })
 
   router.use((error, _req, res, _next) => {
+    if (error.notSubmitted && ['GAS_BALANCE_LOW','GAS_LIMIT_EXCEEDED'].includes(error.code)) return res.status(error.status).json({error:error.message,code:error.code,notSubmitted:true})
     if (error.notSubmitted && ['CIRCLE_GAS_RESERVED','INTENT_CANCELLED'].includes(error.code)) return res.set('Retry-After',String(error.retryAfterSeconds||5)).status(error.status).json({error:error.message,code:error.code,notSubmitted:true})
     if (error.status && error.expose !== false && !error.isAxiosError && error.status < 500) {
       return res.status(error.status).json({ error: error.type ? 'Invalid request.' : error.message })

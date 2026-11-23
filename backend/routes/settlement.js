@@ -92,7 +92,11 @@ function settlementRouter(sponsor) {
     if(!value)return res.status(400).json({code:'INVALID_JOB'})
     try {
       const known=await sponsor?.getJob?.(value.key)
-      return res.json(known?{hash:known.hash,state:known.state}:{hash:null,state:'unknown'})
+      if (known) return res.json({hash:known.hash,state:known.state})
+      if (active.has(value.key)) return res.json({hash:null,state:'preparing'})
+      // Only the durable signer guarantees that replaying this exact job cannot
+      // allocate another nonce, including after a lost ACK or process restart.
+      return res.json({hash:null,state:'unknown',...(sponsor?.idempotent===true?{retryable:true}:{})})
     } catch { return res.status(503).json({code:'UNAVAILABLE'}) }
   })
   router.post('/', json({ limit: '1kb' }), async (req, res) => {

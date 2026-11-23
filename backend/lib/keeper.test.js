@@ -375,3 +375,14 @@ test('a delayed starter with a fenced client intent cannot consume a sponsorship
  assert.equal((await request('transactions/recover',{body,cookie})).data.notSubmitted,true);
  const result=await request('starter',{body:{clientRequestId},cookie});assert.equal(result.status,409);assert.equal(stats().grants,0);assert.equal(stats().transactions,0);
 }));
+
+
+test('typed gas refusal is explicit about no submission and cannot leave an unresolved intent', async () => fixture(async ({request,store,circle}) => {
+ const cookie=await signedInFixture(request)
+ circle.execute=async()=>{throw Object.assign(Error('Your game wallet needs more Sepolia ETH for this action.'),{status:409,code:'GAS_BALANCE_LOW',notSubmitted:true})}
+ const response=await request('starter',{body:{},cookie})
+ assert.equal(response.status,409)
+ assert.deepEqual(response.data,{error:'Your game wallet needs more Sepolia ETH for this action.',code:'GAS_BALANCE_LOW',notSubmitted:true})
+ const keeper=store.session(cookie.split('=')[1])
+ assert.equal(store.latest(keeper,`${lab.toLowerCase()}:${hatchData}`).done,1)
+}))
