@@ -64,6 +64,15 @@ confirmed their names and constructor arguments.
 The November 19 explorer and bytecode records below are historical evidence for
 the original deployment, including the two archived contracts.
 
+Live acceptance completed [Wild Hunt #1 in the current Colosseum](https://ashenkin.xyz/#/arena/log/1):
+three winning rounds, successful settlement and the captured NFT owned by the
+challenger. Independent receipt and ownership reads confirmed the result.
+[Opening transaction](https://sepolia.etherscan.io/tx/0x1b803f2e3e5e780dcf0ecb503dd1f4a86659445df1c928532133e189cc150ad6) ·
+[Settlement transaction](https://sepolia.etherscan.io/tx/0x917a7f37dd7284b1102f73d1ca5d4628d3c67604f5bec4e5f4cc83c188b5757d).
+A guest browser at 390px separately verified all three KMS results for both the
+current battle #1 and archived battle #1, with no page errors or API writes.
+The public demo/metadata/WASM checker also passed against the HTTPS website.
+
 Earlier battles and their pending proofs remain bound to their original contract.
 The [earlier Colosseum](https://ashenkin.xyz/?world=archive#/arena/log) supports
 settlement and defender withdrawals, while the

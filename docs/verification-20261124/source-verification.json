@@ -42,5 +42,25 @@
     "frontend": 120,
     "lintErrors": 0,
     "existingLintWarnings": 63
+  },
+  "liveBattle": {
+    "chainId": 11155111,
+    "colosseum": "0x8a82a9f78b03b5c61498c7f2b2cd4fc0595e7f38",
+    "battleId": 1,
+    "challengerNft": 3652,
+    "opponentNft": 3657,
+    "rounds": [
+      true,
+      true,
+      true
+    ],
+    "challengerWon": true,
+    "captureOwnershipVerified": true,
+    "openingTransaction": "0x1b803f2e3e5e780dcf0ecb503dd1f4a86659445df1c928532133e189cc150ad6",
+    "settlementTransaction": "0x917a7f37dd7284b1102f73d1ca5d4628d3c67604f5bec4e5f4cc83c188b5757d",
+    "settlementBlock": 12198738,
+    "settlementGasUsed": "1714078",
+    "publicUrl": "https://ashenkin.xyz/#/arena/log/1",
+    "guestKmsProofVerified": true
   }
 }
