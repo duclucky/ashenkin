@@ -74,11 +74,20 @@ never commit a real key JSON. The key formats differ (`privateKey` versus
 `pk`); do not copy the faucet file into the settlement slot. Circle signing uses
 its own credentials rather than the local sponsor keys.
 
-Circle fee admission reads wallet-scoped transaction history with pagination and
-reserves the estimated gas of provider-pending outgoing calls, including calls
-already mined but not yet released by Circle. Missing reservation data refuses
-before signing; no provider payload or credential is logged. `CIRCLE_GAS_RESERVED`
-is a bounded wait for that wallet, not a request to refill it or a global queue.
+Circle fee admission pins balance and mined nonce to the same latest block.
+Provider-pending outgoing calls reserve their estimated gas unless their exact
+hash, wallet sender, consumed nonce and canonical receipt are verified at least
+two subsequent blocks before that snapshot. Mined reverts also paid their gas.
+The anchor block is checked again before signing; unavailable, inconsistent or
+reorged reads do not authorize releasing a pending reservation. This avoids
+subtracting paid gas again and avoids combining pending balance deductions with
+a second reserve for those same calls. It does not establish chain finality.
+
+Missing fee/hash summaries trigger identity-checked Circle detail reads.
+`CIRCLE_GAS_RESERVED` with `notSubmitted=true` is a bounded wallet-local wait.
+Logs distinguish `keeper-circle-gas-reconciled` receipts from budget waits; no
+provider payload, credential or signed bytes is logged. Circle can still refuse
+a request under its own admission policy, which this check cannot override.
 Keeper SQLite also stores client intent IDs, their request binding and cancelled
 IDs for lost-acknowledgement recovery. Include these tables in online backups;
 deleting them removes protection against delayed duplicate requests.

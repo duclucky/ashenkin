@@ -4,7 +4,7 @@ const { RPC } = require('./zama')
 const { setTimeout: delay } = require('node:timers/promises')
 const { problem } = require('./keeper-store')
 const { gameCall } = require('./keeper-chain')
-const { reservedCircleGas, budgetWaiting } = require('./circle-budget')
+const { circleGasBudget, assertGasSnapshot, budgetWaiting } = require('./circle-budget')
 
 function circleKeepers(env, client, chainClient) {
   const { CIRCLE_API_KEY: apiKey, CIRCLE_ENTITY_SECRET: entitySecret, CIRCLE_WALLET_SET_ID: walletSetId } = env
@@ -31,12 +31,12 @@ function circleKeepers(env, client, chainClient) {
       try {
         // Circle's internal estimation can lag behind a just-confirmed approval.
         // An explicit limit uses the same Sepolia state the game has confirmed.
-        const [estimate, ratesResponse, balance, reserved] = await Promise.all([
+        const [estimate, ratesResponse, budget] = await Promise.all([
           chain.estimateGas({ account: keeper.address, to: call.address, data: call.data }),
           estimateCircleCall(keeper, call, request.id),
-          chain.getBalance({ address: keeper.address, blockTag: 'pending' }),
-          reservedCircleGas(client, keeper),
+          circleGasBudget(client, chain, keeper, evidence => console.info(JSON.stringify({event:'keeper-circle-gas-reconciled',requestId:request.id,...evidence}))),
         ])
+        const {balance,reserved,snapshot} = budget
         const gas = estimate * 15n / 10n
         if (estimate > 16_000_000n) throw Object.assign(problem(409, 'This action exceeds the Sepolia transaction gas limit.'), {code:'GAS_LIMIT_EXCEEDED'})
         const gasLimit = gas > 16_000_000n ? 16_000_000n : gas
@@ -61,6 +61,7 @@ function circleKeepers(env, client, chainClient) {
           }
           fee = { type: 'absolute', config: { gasLimit: String(gasLimit), priorityFee: formatGwei(priorityFee), maxFee: formatGwei(maxFee) } }
           try {
+            await assertGasSnapshot(chain, snapshot)
             limits?.authorize?.()
             attempted = true
             const { data } = await client.createContractExecutionTransaction({

@@ -38,7 +38,7 @@
   },
   "tests": {
     "contracts": 133,
-    "backend": 131,
+    "backend": 138,
     "frontend": 120,
     "lintErrors": 0,
     "existingLintWarnings": 63

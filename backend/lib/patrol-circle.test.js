@@ -11,7 +11,7 @@ test('patrol fee, cost, return balance and revoked authorization are checked bef
     estimateContractExecutionFee: async () => ({ data: { medium: { priorityFee: '0.02', maxFee: '0.03' } } }),
     createContractExecutionTransaction: async () => { sends++; return { data: { id: randomUUID(), state: 'INITIATED' } } },
   }
-  const chain = { estimateGas: async () => 100_000n, getBalance: async () => 100_000_000_000_000n }
+  const chain = { estimateGas: async () => 100_000n, getBalance: async () => 100_000_000_000_000n, getTransactionCount: async () => 0, getBlock: async () => ({number:100n,hash:'0x'+'11'.repeat(32)}) }
   const circle = circleKeepers({}, client, chain)
   const allowed = { maxFeePerGas: 100_000_000n, maxCostWei: 100_000_000_000_000n, balanceReserveWei: 0n }
   for (const extra of [{ maxFeePerGas: 1n }, { maxCostWei: 1n }, { balanceReserveWei: 100_000_000_000_000n }, { authorize: () => { throw Object.assign(new Error('Stopped'), { status: 409 }) } }]) {

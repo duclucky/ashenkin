@@ -49,12 +49,21 @@ perfect uniformity or add a signing/decryption round. The Season was replaced
 because its Colosseum reference is immutable. The NFT Lab and existing NFTs are
 unchanged. [Fairness and ACL test](../contracts/test/WildPlanFairness.ts).
 
-The VPS checks passed **133 contract, 131 backend and 120 frontend tests**.
+The VPS checks passed **133 contract, 138 backend and 120 frontend tests**.
 Type checking and production build succeeded.
 Lint has zero errors and the same 63 existing warnings. New regression cases
 cover cross-contract battle-ID collisions, stable routing of earlier settlement
 jobs, archived decryption scope, exclusion of wild populations from sponsored
 member gifts, and settlement/capture across the Lab arena change.
+
+The Circle gas admission checks now verify pinned balance/nonce snapshots and
+canonical mined receipts instead of waiting only for provider `COMPLETE`.
+[Budget regression tests](../backend/lib/circle-budget.test.js) cover pending
+liabilities, paid successful/reverted calls, two-block confirmation buffering,
+wrong wallet/hash/nonce/chain, missing receipts, stale blocks and anchor reorgs.
+A read-only Sepolia comparison also verified provider-`CONFIRMED` transactions
+whose paid gas no longer needs a second reserve. This is not a latency guarantee
+or a claim that Circle will accept every subsequent request.
 
 The [replacement deployment receipts](../contracts/deployments-ashenkin/sepolia.json)
 identify the current contracts and completed configuration. Both replacement

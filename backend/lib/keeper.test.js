@@ -179,7 +179,7 @@ test('the Circle adapter provisions stable Sepolia EOA wallets and submits signe
       return { data: { transaction: { id, walletId: circleId, blockchain: 'ETH-SEPOLIA', state: 'CONFIRMED', txHash: hash } } }
     },
   }
-  const adapter = circleKeepers(env, client, { estimateGas: async () => 100000n, getBalance: async () => 10n ** 18n })
+  const adapter = circleKeepers(env, client, { estimateGas: async () => 100000n, getBalance: async () => 10n ** 18n, getTransactionCount: async () => 0, getBlock: async () => ({number:100n,hash:'0x'+'11'.repeat(32)}) })
   assert.deepEqual(await adapter.create(keeper), { id: circleId, address })
   assert.equal((await adapter.execute(keeper, { id: requestId }, { address: lab, data: hatchData })).circleId, requestId)
   assert.equal((await adapter.execute(keeper, { id: requestId }, { address: lab, data: hatchData }, {

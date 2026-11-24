@@ -83,11 +83,19 @@ to the replacement Colosseum.
 
 ## Khôi phục và thử lại
 
-Backend cộng gas Circle còn dự phòng theo từng ví trước khi ký lệnh mới. Receipt
-đã mined vẫn có thể được Circle giữ dự phòng cho tới khi provider cập nhật xong.
-Nếu tổng dự phòng và lệnh mới vượt số dư, backend trả `CIRCLE_GAS_RESERVED` cùng
-`notSubmitted=true`; giao diện thử lại có giới hạn trong cùng hành động. Đây khác
-với ví thực sự không đủ ETH cho riêng lệnh mới. Trạng thái ví khác không bị chặn.
+Backend chốt một block để đọc cùng lúc số dư và nonce đã mined của ví. Với từng
+giao dịch Circle còn chờ, chỉ bỏ dự phòng khi hash, ví gửi, nonce đã dùng và receipt
+thuộc block canonical đều khớp, đồng thời có ít nhất hai block sau block chứa giao
+dịch. Giao dịch revert đã mined cũng đã trả gas. Backend kiểm tra lại hash của
+block snapshot ngay trước khi ký; đọc thiếu dữ liệu hoặc gặp reorg không cho phép
+giải phóng dự phòng. Cách này tránh tính lại phí đã trả trong số dư hiện tại.
+
+Phần gas của các giao dịch chưa xác minh vẫn được dự phòng. Nếu tổng dự phòng và
+lệnh mới vượt số dư, backend trả `CIRCLE_GAS_RESERVED` cùng `notSubmitted=true`
+để thử lại có giới hạn. Circle vẫn có thể từ chối theo chính sách riêng của họ;
+đối soát này không bỏ qua giới hạn của provider và không bảo đảm finality.
+Log `keeper-circle-gas-reconciled` ghi hash/block/nonce để phân biệt phí đã trả
+với giao dịch còn chờ, không ghi khóa hoặc payload ký.
 
 Client có thể gửi `clientRequestId` UUID bền vững cùng lời gọi. API authenticated
 `POST /api/keeper/transactions/recover` tra ID và calldata đã gắn với tài khoản:
