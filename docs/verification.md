@@ -49,7 +49,7 @@ perfect uniformity or add a signing/decryption round. The Season was replaced
 because its Colosseum reference is immutable. The NFT Lab and existing NFTs are
 unchanged. [Fairness and ACL test](../contracts/test/WildPlanFairness.ts).
 
-The VPS checks passed **133 contract, 130 backend and 120 frontend tests**.
+The VPS checks passed **133 contract, 131 backend and 120 frontend tests**.
 Type checking and production build succeeded.
 Lint has zero errors and the same 63 existing warnings. New regression cases
 cover cross-contract battle-ID collisions, stable routing of earlier settlement

@@ -61,6 +61,12 @@ giao dịch cộng thêm hai block. UI đọc receipt và event mong đợi trư
 kết quả. Thời gian lấy proof, mạng Circle/RPC, ngân sách và block Sepolia vẫn có
 thể làm chậm một hành động.
 
+A repeated hunt call with the same wallet, reservation and calldata returns its
+recorded request even when cleanup has closed that reservation after a proven
+pre-signing refusal. It does not reopen the encounter or ask Circle to sign
+again. The client reads the original failure before requesting a fresh encounter.
+A forged reservation or changed calldata cannot use this recovery path.
+
 ## Current and earlier Colosseum
 
 New settlement requests use the deployment's `settlementWorld`, which includes

@@ -37,7 +37,12 @@ function huntsService({store,chain,world,clock=Date.now,log=()=>{}}){
    if(!row||row.world!==world)throw problem(404,'Hunt encounter not found.');
    if(row.data===call.data&&isAddressEqual(call.address,chain.address)){
     const previous=store.latest(keeper,chain.address.toLowerCase()+':'+row.data);
-    if(previous?.done&&['CLEARED','CONFIRMED','COMPLETE'].includes(previous.status))return;
+    // A closed reservation may have been released after a proven pre-signing
+    // refusal. Replay its recorded result; never reopen it or sign the call again.
+    if(previous&&(row.state!=='open'||(previous.done&&['CLEARED','CONFIRMED','COMPLETE'].includes(previous.status)))){
+     log({event:'private-hunt-replayed',reservation:id,requestId:previous.id,reservationState:row.state,transactionState:previous.status});
+     return previous;
+    }
    }
    if(row.state!=='open')throw problem(404,'Hunt encounter not found.');
    if(!row.data&&row.expires<=clock())throw problem(410,'Your encounter expired before signing. Start a new hunt.');

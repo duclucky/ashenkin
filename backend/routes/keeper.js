@@ -165,7 +165,8 @@ function keeperRouter(config) {
       const remember = request => { if(clientRequestId)store.intents.attach(keeper,clientRequestId,request.id); return {id:request.id} }
       config.patrol?.guard(keeper, call)
       if (huntId != null) {
-        await config.hunts.bind(keeper, huntId, call)
+        const replay = await config.hunts.bind(keeper, huntId, call)
+        if (replay?.id) return remember(replay)
         const previous = store.latest(keeper, fingerprint)
         if (previous && (!previous.done || ['CLEARED', 'CONFIRMED', 'COMPLETE'].includes(previous.status))) return remember(previous)
       }
