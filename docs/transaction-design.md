@@ -121,7 +121,12 @@ provider hay thông tin xác thực. Những mã này khác `CIRCLE_GAS_RESERVED
 chỉ yêu cầu đợi dự phòng các giao dịch cũ được giải phóng.
 
 Trình duyệt thử lại tối đa ba lần khi nhận HTTP 429 báo từ chối trước khi ký,
-trong cùng hoạt cảnh. Timeout hoặc lỗi mạng chưa rõ kết quả phải đối soát thay
+trong cùng hoạt cảnh. Với Circle đã báo FAILED vì dự phòng native gas và chưa có hash, backend
+chỉ cho thử lại sau khi mô phỏng lại cùng lời gọi, kiểm tra số dư và nonce
+latest/pending. Nếu chỉ đang vướng dự phòng của Circle, giao diện chờ ít nhất
+30 giây giữa các lần, tối đa hai lần gửi thay thế. Nếu thiếu ETH thật, giao diện
+hướng dẫn dùng faucet; không coi đây là một lần nhận thưởng thành công.
+Timeout hoặc lỗi mạng chưa rõ kết quả phải đối soát thay
 vì gửi một hành động mới. Sau reload, dùng Inbox hoặc Battle log để tiếp tục
 việc đang chờ. Backend khôi phục những giao dịch đã có trong journal; điều này
 không đồng nghĩa tự quét mọi sự kiện mở trận chưa được gửi tới dịch vụ chốt.

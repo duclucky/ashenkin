@@ -287,7 +287,7 @@ function keeperRouter(config) {
       requestId: tx.id, wallet: keeper.address, circleId: store.tx(keeper, tx.id).circle_id,
       hash: info.hash, state: info.status, failed: info.failed,
     }))
-    res.json({ hash: info.hash, state: info.status, failed: info.failed, ...(info.retryable ? { retryable: true } : {}), ...(info.notSubmitted ? { notSubmitted: true } : {}) })
+    res.json({ hash: info.hash, state: info.status, failed: info.failed, ...(info.retryable ? { retryable: true } : {}), ...(info.notSubmitted ? { notSubmitted: true } : {}), ...(['CIRCLE_GAS_RESERVED','GAS_BALANCE_LOW'].includes(info.code) ? {code:info.code} : {}), ...(info.retryAfterSeconds ? {retryAfterSeconds:info.retryAfterSeconds} : {}) })
   }))
   router.get('/gas-faucet', catchRoute(async (req, res) => {
     const keeper = requireKeeper(req, req.query.address)

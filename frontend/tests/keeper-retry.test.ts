@@ -36,3 +36,18 @@ test('recovery is bounded to three attempts', async () => {
   }, () => {}, async () => {})).rejects.toBeInstanceOf(KeeperEstimateRetry)
   expect(attempts).toBe(3)
 })
+
+test('a proven Circle gas-reservation refusal honors the server delay within the bounded retry loop', async () => {
+  const waits: number[] = []
+  let attempts = 0
+  await withKeeperRetry(async () => {
+    if (++attempts === 1) failedKeeperAction({ failed: true, retryable: true, code: 'CIRCLE_GAS_RESERVED', retryAfterSeconds: 30 })
+    return 'hash'
+  }, () => {}, async milliseconds => { waits.push(milliseconds) })
+  expect(waits).toEqual([30_000])
+  expect(attempts).toBe(2)
+})
+test('a real gas shortfall points to the faucet and never authorizes retry by itself', () => {
+  expect(() => failedKeeperAction({ failed: true, code: 'GAS_BALANCE_LOW' })).toThrow('daily faucet')
+  expect(() => failedKeeperAction({ failed: true, code: 'GAS_BALANCE_LOW' })).not.toThrow(KeeperEstimateRetry)
+})

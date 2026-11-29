@@ -88,6 +88,16 @@ Missing fee/hash summaries trigger identity-checked Circle detail reads.
 Logs distinguish `keeper-circle-gas-reconciled` receipts from budget waits; no
 provider payload, credential or signed bytes is logged. Circle can still refuse
 a request under its own admission policy, which this check cannot override.
+For a terminal Circle INSUFFICIENT_NATIVE_TOKEN refusal without any broadcast
+hash, status revalidates the allowlisted call, current balance and latest/pending
+nonces. Sufficient gas for that call returns CIRCLE_GAS_RESERVED with an explicit
+retry permission and a 30-second delay; an actual shortfall returns GAS_BALANCE_LOW
+and points the player to the faucet. Missing fee evidence, a pending nonce, a
+continuing revert or unavailable RPC never grants retry permission. This handles
+provider-held fee reservations; it cannot force Circle to release them. The
+browser permits at most two replacement attempts and never retries a known hash
+or an ambiguous acknowledgement.
+
 Keeper SQLite also stores client intent IDs, their request binding and cancelled
 IDs for lost-acknowledgement recovery. Include these tables in online backups;
 deleting them removes protection against delayed duplicate requests.

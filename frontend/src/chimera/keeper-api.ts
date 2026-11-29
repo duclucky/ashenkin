@@ -31,7 +31,7 @@ export async function readKeeperSession() {
 export async function actionHash(id: string, address: Address) {
   const end = Date.now() + 160_000
   while (Date.now() < end) {
-    const result = await keeperRequest<{ hash?: Hex; state: string; failed: boolean; retryable?: boolean }>(`transactions/${encodeURIComponent(id)}?address=${address}`)
+    const result = await keeperRequest<{ hash?: Hex; state: string; failed: boolean; retryable?: boolean; code?: string; retryAfterSeconds?: number }>(`transactions/${encodeURIComponent(id)}?address=${address}`)
     failedKeeperAction(result)
     if (result.hash && /^0x[0-9a-f]{64}$/i.test(result.hash)) return result.hash
     await new Promise(resolve => window.setTimeout(resolve, 2200))

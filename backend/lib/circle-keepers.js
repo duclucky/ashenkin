@@ -133,8 +133,9 @@ function circleKeepers(env, client, chainClient) {
           reason: typeof tx.errorReason === 'string' && /^[A-Z_]+$/.test(tx.errorReason) ? tx.errorReason : 'UNKNOWN',
         }))
       }
+      const refusal = await require('./circle-refusal').nativeGasRefusal(chain,keeper,tx)
       let retryable = false
-      if (state === 'FAILED' && !hash && tx.errorReason === 'ESTIMATION_ERROR') {
+      if (state === 'FAILED' && !tx.txHash && tx.errorReason === 'ESTIMATION_ERROR') {
         try {
           // A permanent revert is not a delayed approval. Validate the same
           // allowlisted call against current chain state before permitting retry.
@@ -147,7 +148,7 @@ function circleKeepers(env, client, chainClient) {
       }
       return {
         status: state, hash, done: chainFailed || confirmed, failed: chainFailed,
-        ...(retryable ? { retryable: true } : {}),
+        ...(retryable ? { retryable: true } : {}), ...refusal,
       }
     },
     async signLabKey(keeper, typedData) {
