@@ -48,7 +48,7 @@ function createSettlementSponsor(env = process.env, clients = interactiveClients
   const pipeline=options.pipeline||env.ASHENKIN_INTERACTIVE_KEY_FILE
     ? require('./settlement-pipeline').settlementPipeline({account,client,maxFee,
       file:options.journalFile||path.resolve(__dirname,'..','db','settlements.sqlite'),
-      maxPending:options.maxPending||8,log:options.log}) : null
+      maxPending:options.maxPending||8,log:options.log,now:options.now,replacementAfterMs:options.replacementAfterMs,minPriorityFee:options.minPriorityFee,maxReplacements:options.maxReplacements}) : null
   let lastSubmittedNonce = -1
   return {
     read: call => client.readContract(call),

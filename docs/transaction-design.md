@@ -131,6 +131,22 @@ vì gửi một hành động mới. Sau reload, dùng Inbox hoặc Battle log �
 việc đang chờ. Backend khôi phục những giao dịch đã có trong journal; điều này
 không đồng nghĩa tự quét mọi sự kiện mở trận chưa được gửi tới dịch vụ chốt.
 
+Worker của signer tương tác lưu từng phiên bản giao dịch trong journal. Khi
+nonce đầu hàng chưa mined sau 90 giây, worker lấy quote phí mới và tăng cả
+maxFee lẫn priority fee ít nhất 12,5%, đồng thời giữ nguyên nonce, contract,
+calldata, gas limit và giá trị ETH bằng 0. Mỗi phiên bản được ghi trước khi
+phát, kiểm tra chain/signer, số dư và trần phí đã cấu hình; tối đa 20 lần thay
+thế cho mỗi job. Quote cho giao dịch mới có priority floor 0,001 gwei. Khi
+vượt trần hoặc thiếu số dư, worker dừng tăng phí và ghi rõ nguyên nhân.
+Đây là phục hồi cùng hành động, không tạo kết quả game mới hay đổi proof FHE.
+
+Cả hash cũ và mới đều được theo dõi: nếu một phiên bản đã mined, worker chờ
+hai block tiếp theo trước khi giải phóng nonce. API status trả lineage hash
+thay thế cùng signer, nonce và digest calldata. Trình duyệt và bot kiểm tra
+lineage và giao dịch trên chain trước khi tiếp tục, không POST lại job chỉ vì
+hash ban đầu chưa có receipt. Dữ liệu phiên bản phải được backup cùng journal;
+rollback code cần giữ khả năng đọc lineage sau khi đã ký giao dịch thay thế.
+
 Nếu không có key tương tác riêng, backend giữ cơ chế signer chung thận trọng.
 Nếu chưa cấu hình sponsor hoặc sponsor tạm không khả dụng, người chơi có thể
 chốt bằng ví qua Inbox. [Cấu hình signer và lưu trữ](configuration.md#optional-funding-services).

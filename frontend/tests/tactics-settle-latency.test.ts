@@ -1,3 +1,4 @@
+import type { Hex } from 'viem'
 import { afterEach, beforeEach, expect, mock, spyOn, test } from 'bun:test'
 import * as chain from '../src/chimera/chain'
 import * as fhe from '../src/chimera/fhe'
@@ -64,6 +65,8 @@ test('a freshly confirmed hunt can retry one sponsor read after a temporary conf
     .mockResolvedValueOnce(new Response(null, { status: 409 }))
     .mockResolvedValueOnce(Response.json({ hash: tx.hash }))
   const wallet = spyOn(chain, 'send')
+  spyOn(chain.publicClient, 'getTransaction').mockResolvedValue({ to: chain.COLOSSEUM } as any)
+  spyOn(chain.publicClient, 'getTransactionReceipt').mockResolvedValue(tx.receipt)
   const receipt = spyOn(chain, 'readSentReceipt').mockResolvedValue(tx)
   try {
     expect(await sponsor.sponsoredSettlement('battle', 20, handles, () => {})).toBe(tx)
@@ -89,6 +92,28 @@ test('ordinary hunts send only the reserved target and carry the reservation thr
 
 test('a pre-signing busy response stays in the same action and retries without opening the player wallet',async()=>{
  const previousWindow=Object.getOwnPropertyDescriptor(globalThis,'window');Object.defineProperty(globalThis,'window',{configurable:true,value:{}})
+ spyOn(chain.publicClient,'getTransaction').mockResolvedValue({to:chain.COLOSSEUM} as any)
+ spyOn(chain.publicClient,'getTransactionReceipt').mockResolvedValue(tx.receipt)
  const fetchMock=spyOn(globalThis,'fetch').mockResolvedValueOnce(new Response(null,{status:429,headers:{'Retry-After':'0.001'}})).mockResolvedValueOnce(Response.json({hash:tx.hash}));const receipt=spyOn(chain,'readSentReceipt').mockResolvedValue(tx),wallet=spyOn(chain,'send'),steps:string[]=[]
  try{expect(await sponsor.sponsoredSettlement('battle',20,handles,s=>steps.push(s))).toBe(tx);expect(fetchMock).toHaveBeenCalledTimes(2);expect(receipt).toHaveBeenCalledTimes(1);expect(wallet).not.toHaveBeenCalled();expect(steps.some(s=>s.includes('still running'))).toBe(true)}finally{if(previousWindow)Object.defineProperty(globalThis,'window',previousWindow);else Reflect.deleteProperty(globalThis,'window')}
 })
+
+test('a sponsored action follows its durable replacement hash without another settlement POST',async()=>{
+ const {keccak256}=await import('viem')
+ const previousWindow=Object.getOwnPropertyDescriptor(globalThis,'window')
+ Object.defineProperty(globalThis,'window',{configurable:true,value:{}})
+ const next=('0x'+'77'.repeat(32)) as Hex
+ const input='0x1234' as Hex
+ const fetchMock=spyOn(globalThis,'fetch').mockResolvedValueOnce(Response.json({hash:tx.hash}))
+  .mockResolvedValueOnce(Response.json({hash:next,state:'signed',replaces:[tx.hash],signer:account,nonce:9,calldataHash:keccak256(input)}))
+ const receipt=spyOn(chain.publicClient,'getTransactionReceipt')
+ receipt.mockRejectedValueOnce(Object.assign(Error('pending'),{name:'TransactionReceiptNotFoundError'}))
+ receipt.mockResolvedValue(tx.receipt)
+ spyOn(chain.publicClient,'getTransaction').mockImplementation(async({hash}:any)=>({hash,to:chain.COLOSSEUM,from:account,nonce:9,chainId:11155111,value:0n,input} as any))
+ const final=spyOn(chain,'readSentReceipt').mockResolvedValue({...tx,hash:next})
+ try{
+  expect((await sponsor.sponsoredSettlement('battle',20,handles,()=>{}))?.hash).toBe(next)
+  expect(fetchMock.mock.calls.filter(([,options])=>options?.method==='POST')).toHaveLength(1)
+  expect(final).toHaveBeenCalledWith(next)
+ }finally{if(previousWindow)Object.defineProperty(globalThis,'window',previousWindow);else Reflect.deleteProperty(globalThis,'window')}
+});

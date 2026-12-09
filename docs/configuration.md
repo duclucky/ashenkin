@@ -102,6 +102,16 @@ Keeper SQLite also stores client intent IDs, their request binding and cancelled
 IDs for lost-acknowledgement recovery. Include these tables in online backups;
 deleting them removes protection against delayed duplicate requests.
 
+Interactive settlement fees are refreshed for the oldest unmined journal nonce
+after 90 seconds. Replacement changes only EIP-1559 fees: both caps increase at
+least 12.5%, with current RPC quotes and a 0.001 gwei priority floor for new sends.
+The existing CHIMERA_SETTLEMENT_MAX_GWEI ceiling and available balance apply to
+every signature. At most 20 fee replacements are allowed per job. A consumed
+nonce with no matching receipt, a wrong chain or a pending receipt awaiting two
+blocks cannot authorize replacement. Every hash remains in settlement_versions;
+back up this table together with settlement_sends. An earlier hash may still
+win the race, and status returns its actual receipt hash when reconciled.
+
 ## Tests and repeatable read checks
 
 ```sh

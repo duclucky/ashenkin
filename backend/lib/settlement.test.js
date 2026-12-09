@@ -166,3 +166,10 @@ test('an active proof is reported as preparing without inviting another request'
     } finally { release(); await pending }
   })
 })
+
+test('read-only settlement status preserves durable replacement lineage without exposing signed bytes',async()=>{
+ const replacement={hash,state:'signed',replaces:['0x'+'b'.repeat(64)],signer:'0x'+'1'.repeat(40),nonce:9,calldataHash:'0x'+'c'.repeat(64)};
+ await withServer({getJob:async()=>replacement},async submit=>{
+  const res=await submit.status(body);assert.deepEqual(await res.json(),replacement);
+ });
+});

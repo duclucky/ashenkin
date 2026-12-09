@@ -92,7 +92,7 @@ function settlementRouter(sponsor) {
     if(!value)return res.status(400).json({code:'INVALID_JOB'})
     try {
       const known=await sponsor?.getJob?.(value.key)
-      if (known) return res.json({hash:known.hash,state:known.state})
+      if (known) return res.json(known)
       if (active.has(value.key)) return res.json({hash:null,state:'preparing'})
       // Only the durable signer guarantees that replaying this exact job cannot
       // allocate another nonce, including after a lost ACK or process restart.

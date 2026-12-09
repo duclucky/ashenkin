@@ -27,13 +27,22 @@ describe("Interactive settlement pipeline",function(){
   expect(account.address).to.eq(interactiveSigner.address);expect(account.address).not.to.eq(offlineSigner.address);
   const client=createPublicClient({chain:network,transport:custom({request:({method,params}:any)=>ethers.provider.send(method,params||[])})});
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'settlement-integration-'));
-  const sponsor=createSettlementSponsor({}, {account,client,wallet:{},maxFee:parseGwei('100')},{pipeline:true,journalFile:path.join(dir,'journal.sqlite'),log:()=>{}});
+  let now=Date.now();
+  const sponsor=createSettlementSponsor({}, {account,client,wallet:{},maxFee:parseGwei('100')},{pipeline:true,journalFile:path.join(dir,'journal.sqlite'),log:()=>{},now:()=>now});
   try{
    const nonce=await client.getTransactionCount({address:account.address});await ethers.provider.send('evm_setAutomine',[false]);
-   const hashes=await Promise.all(calls.map((call,i)=>sponsor.send(call,{key:'battle:'+i})));
+   let hashes=await Promise.all(calls.map((call,i)=>sponsor.send(call,{key:'battle:'+i})));
    expect(new Set(hashes).size).to.eq(3);
    const txs=await Promise.all(hashes.map(hash=>client.getTransaction({hash})));
    expect(txs.map(tx=>tx.nonce)).to.deep.eq([nonce,nonce+1,nonce+2]);expect(txs.every(tx=>tx.blockNumber===null)).to.eq(true);
+   now+=91000;
+   const original=hashes[0];await sponsor.tick();
+   const replacement=sponsor.getJob('battle:0');
+   expect(replacement.hash).not.to.eq(original);expect(replacement.replaces).to.include(original);
+   const bumped=await client.getTransaction({hash:replacement.hash});
+   expect(bumped.nonce).to.eq(txs[0].nonce);expect(bumped.input).to.eq(txs[0].input);
+   expect(bumped.maxFeePerGas>txs[0].maxFeePerGas).to.eq(true);
+   hashes[0]=replacement.hash;
    await ethers.provider.send('evm_mine',[]);await ethers.provider.send('evm_mine',[]);await ethers.provider.send('evm_mine',[]);
    await sponsor.tick();
    for(let i=0;i<3;i++){const [battle]=await col.getBattle(i+1);expect(battle.status).to.eq(2n);expect(sponsor.getJob('battle:'+i).state).to.eq('confirmed');expect((await client.getTransactionReceipt({hash:hashes[i]})).status).to.eq('success')}
